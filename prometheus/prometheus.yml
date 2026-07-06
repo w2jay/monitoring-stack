@@ -1,0 +1,27 @@
+global:
+  scrape_interval: 30s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  - job_name: snmp-nexus
+    static_configs:
+      - targets:
+          - 10.190.1.101   # Nexus 93180 관리 IP
+          - 10.190.1.102
+          - 10.190.1.103
+    metrics_path: /snmp
+    params:
+      module: [if_mib]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: snmp-exporter:9116   # compose 서비스명 DNS
+
+  - job_name: node
+    static_configs:
+      - targets: [node-exporter:9100]
